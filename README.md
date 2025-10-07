@@ -11,10 +11,12 @@ You will explore microstates, entropy, reweighting, and direct sampling — and 
 ## 🚀 Getting started
 
 1. **Clone this repository**
+Clone the repository and make a feature branch to work off of.
    ```
    # bash
-   git clone <repository-url>
-   cd entropic-spring
+   git clone git@gitlab.com:comp-phys-ai/projects/entropic-spring-rediscover-hooke-s-law-with-monte-carlo.git my-working-directory
+   cd my-working-directory/
+   git checkout -b my-awesome-solution-branch
    ```
 2. **Read the assignment**
 The full project description (including all theory, tasks, and instructions) is in
