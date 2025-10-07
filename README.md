@@ -1,6 +1,6 @@
 # Entropic Spring — Rediscover Hooke’s Law with Monte Carlo
 
-Welcome to the **Computational Physics project**:  
+Welcome to the **Applied Computational Physics project**:  
 *Entropic Spring – Rediscover Hooke’s Law with Monte Carlo.*
 
 In this project, you will build a simple one-dimensional simulation of a rubber band using Monte Carlo methods.  
@@ -34,7 +34,7 @@ When finished, create a merge request in GitLab with:
    c. (Optional) any stretch goals you completed
 
 ---
-🧩 Notes
+## 🧩 Notes
 
 The project is self-contained; all equations, hints, and expected outputs are in the assignment PDF.
 
