@@ -116,6 +116,7 @@ We now introduce an external force $f$ pulling the rubber band in the positive (
 
 \textbf{Physical idea:} Let $E$ be the energy of a single microstate. We still assume that its internal energy remain constant ($E_0$). Applying a constant force $f$ along the $+$-direction, a configuration with extension $L$ does work $-fL$, so its total energy is:
 \begin{equation}
+\label{eq:microstate-energy}
   E(\text{microstate with }L) = E_0 - fL.
 \end{equation}
 At temperature $T$, such a state has the Boltzmann weight (with $\beta = (k_B T)^{-1}$):
@@ -149,7 +150,7 @@ Finally, the probability to obtain a given macrostate $L$, can be found by norma
   Again, plot their ratio. Be careful with $\chi^2$ since it is poorly defined for reweighted samples. I recommend skipping it here.
   \item Try three larger values, e.g. $f = \{0.1, 0.5, 1.0\}$. Do you still see ok performance? Why not? Diagnose your reweighting by calculating the number of effective samples:
   \[\mu_\text{eff} = \frac{1}{\sum_i \tilde{w}^2_i}\text{ with: } \tilde{w}_i = \frac{w_i}{\sum_j w_j.}\]
-  Plot $\mu_\text{eff}$ as function of the force. When would you expect reweighting to start struggling?
+  Plot $\mu_\text{eff}/M$ as function of the force. When would you expect reweighting to start struggling?
 \end{itemize}
 
 \subsection*{Simulation task III: pulling with a force, direct simulation}
@@ -184,42 +185,103 @@ In the small-force limit $\beta f a \ll 1$, we can Taylor expand $\tanh(\beta f 
 matching exactly what was found in eq. \eqref{eq:hookes-law}. The task is now to Monte Carlo simulate a large number of biased states and compare the results to theory.
 
 \begin{itemize}
-  \item Change the constructor of \texttt{RubberBand} adding optional arguments \texttt{biased = True/False}, \texttt{kBT} and \texttt{force}. If those arguments are present, \texttt{Link} directions should be sampled from the biased distribution instead of unbiased\footnote{Note that eq. \eqref{eq:pplus} directly gives a probability to be $+$ as function of the given parameters. Instead of being $+$ with $p=0.5$, the link should now be $+$ with probability $p_+(f)$.}.
-  \item Generate a large ensemble ($M$) of rubber bands at several values of $f$ using this biased sampling. For each $f$, compute the mean extension:
+  \item Change the constructor of \texttt{RubberBand} adding optional arguments \texttt{kBT} and \texttt{force}. Now your \texttt{Link} directions should be sampled from the biased distribution instead of unbiased\footnote{Note that eq. \eqref{eq:pplus} directly gives a probability to be $+$ as function of the given parameters. Instead of being $+$ with $p=0.5$, the link should now be $+$ with probability $p_+(f)$.}.
+  \item Generate a large ensemble (not as large as before, $M=5000$ should be enough) of rubber bands at several values of $f$ using this biased sampling. For each $f$, compute the mean extension:
   \[\langle L \rangle(f) = \frac{1}{M}\sum^M_i L_i(f),\]
   and its standard deviation.
-  \item Plot $\langle L \rangle$ as a function of $f$ for small and moderate values of $f$. Compare to the analytic results derived above:
-  \begin{enumerate}
-    \item The full result derived from microscopic probabilities in eq. \eqref{eq:full-analytic}, and
-    \item The linear (small-force) approximation, Hooke's law, in eq. \eqref{eq:hooke-approximation}.
-  \end{enumerate}
-  \item Use your simulation to extract the effective spring constant $k_\text{eff}$ by fitting $\langle L \rangle$ vs. $f$ in the linear region. Does $k_\text{eff}$ agree with the theoretical value $k_B T/(Na^2)$?
-  \item Finally, illustrate what happens when $f$ becomes large. Show that the distribution $P_f(L)$ becomes narrow and strongly shifted, and that the linear approximation (Hooke's law) breaks down
+  \item Plot $\langle L \rangle$ as a function of $f \in [0,2.5]$. Compare to the analytic results derived in eq. \eqref{eq:full-analytic}.
+  \item Use your simulation to extract the effective spring constant $k_\text{eff}$ by fitting $\langle L \rangle$ vs. $f$ in the linear region. Does $k_\text{eff}$ agree with the theoretical value $k_B T/(Na^2)$? (you could use the error of the fit to make the agreement quantitative, but you don't have to)
+  \item Finally: what happens when $f$ becomes large? Show that the distribution $P_f(L)$ becomes narrow and strongly shifted, and that the linear approximation (Hooke's law) breaks down. You can do this by plotting the standard deviation as a shaded area around the mean, and plot the linear fit along with it.
 \end{itemize}
 
+One of the final points, that the distribution becomes more narrow as the force increases, may not be obvious.
+However, we can also show this analytically. Recall the calculation of the average in eq.~\eqref{eq:full-analytic}.
+We can calculate the variance of the $L$ distribution as the force increases using similar reasoning.
+Since $L = a(2n - N)$ and $n$ follows a binomial distribution\footnote{
+The variance of a binomial distribution with $N$ trials and probability $p$ of success is $\sigma^2 = Np(1-p)$.
+}, we obtain\footnote{
+Variance is invariant under constant shifts and scales quadratically under rescaling.
+}:
+\begin{equation}
+  \sigma^2(L) = \sigma^2 \left(a(2n - N)\right)
+  = 4a^2 \sigma^2(n)
+  = 4a^2N p_+(1-p_+).
+\end{equation}
+Inserting $p_+$ from eq.~\eqref{eq:pplus} and applying a bit of algebra gives:
+\begin{equation}
+  \sigma^2(L) = \frac{a^2 N}{\cosh^2(\beta f a)}.
+\end{equation}
+As the force grows, $\cosh(\beta f a)$ increases and $\sigma^2(L)$ decreases: the chain becomes increasingly aligned with the force.
+For someone used to handling statistical estimators, this may be an easy derivation.
+Others can note that with Monte Carlo, it was no more difficult to calculate the variance than the mean.
+This is one of the true powers of Monte Carlo: once your simulation is set up, you can compute any observable from its output.
+
+\subsection*{Simulation task IV: Nearest-neighbor corrections}
+Real polymers are not made up of completely freely flipping links. Neighboring links tend to align with each other, giving the polymer a stiffness. We can model this by correcting the microstate energy of eq. \eqref{eq:microstate-energy} by a term penalizing bends. To do so, we introduce a notation for the links. Let each link be denoted by $s_i$, where:
+\begin{equation}
+ s_i = 
+ \begin{cases} 
+   1 & \text{when pointing in the }+\text{ direction}\\
+   -1 & \text{when pointing in the }-\text{ direction}.
+ \end{cases}
+\end{equation}
+Let each link ($i$) get an energy penalty of $-Js_is_{i+1}$ from its neighbor on one side ($i+1$). $J$ is the ``stiffness'', which here is $\geq 0$. A large $J$ means that aligned neighboring links are energetically favored, while oppositely oriented links are penalized. The corrected version of the microstate energy now reads:
+\begin{equation}
+\label{eq:ising-hamiltonian}
+  E(\{s_i\}) = E_0 - fL- J\sum^{N-1}_{i=1}s_i s_{i+1}\text{, with: } L = a\sum^N_{i=1} s_i.
+\end{equation}
+The Boltzmann weight of such a state is:
+\begin{equation}
+  w = e^{-\beta E} \propto e^{\beta (fL + J\sum^{N-1}_{i=1}s_i s_{i+1})}.
+\end{equation}
+This means that we can reweight our microstates to ones with correlations. In the following we will generate samples at fixed $f$ with direct sampling (like you implemented in the previous task) and reweight only in $J$. The part of the weight including the force therefore drops out.
+
+\begin{itemize}
+  \item Start by revisting your \texttt{Link} class, and ensure that you are storing the links directions as $-1$ or $+1$ in the negative and positive directions respectively, to mirror the definition of $s_i$.
+  \item Make a derived class of your \texttt{RubberBand} class, call it e.g. \texttt{CorrelatedRubberBand}, where you override your previously implemented method for calculating the weight when a force is applied to return:
+  \[w(\text{microstate}) = e^{\beta J\sum^{N-1}_{i=1}s_i s_{i+1}}.\]
+  The power of a derived class with an overridden weight method is, that you can now \textit{reuse all your previous code} for analyzing reweighted samples, only replacing \texttt{RubberBand} with \texttt{CorrelatedRubberBand}.
+  \item Investigate the behaviour of combining generation with fixed $f$either positive or negative and changing $J$. You can plot the $L$ distribution in a few cases and compare to the theoretical curve at the same fixed $f$ but with no $J$. Show that the presence of a $J>0$ seems to enhance and slightly skew the pull no matter the sign of $f$. What is the physical mechanism?
+  \item Select a value of $f$, vary $J$ and plot $\mu_\text{eff}/M$ vs $J$. How much can we vary $J$ using reweighting? Can you think of ideas to improve our coverage?
+\end{itemize}
+
+\subsection*{Epilogue: Realistic models}
+The model you have just simulated in the final task is equivalent to the one-dimensional \textit{Ising model}, originally invented to describe magnetism in materials. In that context, each link $s_i = \pm 1$ represents a tiny magnetic moment (a ``spin'') that can point up or down, while the parameter $J$ describes how strongly neighboring spins prefer to align. The external force $f$ in our rubber band plays exactly the same role as an external magnetic field.
+
+In polymer physics, this simple model already captures important qualitative behavior. Real molecules such as DNA are not freely jointed: chemical and electrostatic interactions give them a \textit{bending stiffness}. Neighboring molecular segments tend to align over some typical distance before they bend, leading to what is called a \textbf{persistence length}. In our one-dimensional model, the persistence length is closely related to how long segments of consecutive links point in the same direction — this is the \textit{correlation length} of the model.
+
+Analytic solutions for correlated systems like this quickly become difficult. The one-dimensional Ising model can still be solved exactly with advanced methods, but already in two dimensions the solution — found by Lars Onsager in 1944 — is a classic milestone in theoretical physics. In three dimensions, no exact solution is known even today.
+
+From the computational side, however, extending the model to higher dimensions is entirely feasible. The underlying Monte Carlo logic remains the same: generate configurations, assign weights, and compute observables as averages. Only the bookkeeping (neighbors, boundaries, and visualization) becomes more involved. Modern simulations of polymers, proteins, or magnetic materials rely on exactly these ideas, just implemented efficiently and in more complex geometries.
+
+Looking forward, this small project has given you a foundation for exploring far richer systems: from polymers and biophysics to phase transitions and materials science. The same statistical reasoning and sampling methods scale far beyond a one-dimensional rubber band — into the models that describe the microscopic structure of our physical world.
 
 \subsection*{What to submit?}
 Readable, documented code in a merge request to the exercise project. You should clearly describe your results and the methods used. It must at least include:
 \begin{itemize}
-  \item Code:
+  \item \textbf{Code:}
   \begin{itemize}
     \item Classes for \texttt{Link} and \texttt{RubberBand}.
     \item Cleanly separable code for solving the different simulation tasks.
     \item Reusable code for plotting comparisons with theory with a ratio plot.
     \item Code for producing all comparison plots, reweighting plots and direct simulation plots.
-    \item Information about how to run the code, documentation of dependencies if needed. 
+    \item A derived class \texttt{CorrelatedRubberBand} with a correctly implemented nearest-neighbor weight method, and demonstration of its use for reweighting in $J$.
+    \item Information about how to run the code, documentation of dependencies if needed.
   \end{itemize}
-  \item Documentation:
+  \item \textbf{Documentation:}
   \begin{itemize}
     \item A clear description of the problem (no need to go through all the theory, but an overview).
     \item Description of the theoretical curves you compare to.
     \item Clear descriptions of the use of both direct simulation and reweighted techniques.
-    \item A discussion of when reweighted methods breaks down. 
+    \item A discussion of when reweighted methods break down.
+    \item For the correlated case, a short discussion of how introducing a stiffness parameter $J$ affects the $L$ distribution. Include at least one example plot illustrating the change in $P(L)$ as $J$ increases, and one plot of $\mu_\text{eff}/M$ versus $J$.
+    \item A brief interpretation of the physical meaning of $J$, relating it to stiffness or alignment of neighboring links (no detailed derivation needed).
   \end{itemize}
 \end{itemize}
 
+
 \subsection*{Finished early? Stretch goals}
-If you complete the core tasks ahead of time, pick one or more of the extensions below. Document what you changed and, if relevant, how it affected your results or the runtime of your code.
+If you complete the core tasks ahead of time, pick one or more of the extensions below. Document what you changed and, if relevant, how it affected your results or the runtime of your code. You are also free to choose a stretch goal on your own, for example exploring the final extension of the model in more detail.
 
 \subsubsection*{Python is so slow! (optimization, \texttt{C++})}
 You may have noticed that simulating a large number of rubber bands can be painfully slow in \texttt{Python}. Delegate the simulation task to \texttt{C++} and call it through an API (see the 2nd day \texttt{Python} tutorial from the beginning of the course). You should deliver:
