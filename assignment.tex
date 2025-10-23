@@ -19,7 +19,9 @@
 
 \begin{center}
   {\Large \textbf{Project: Entropic spring -- rediscover Hooke's law with Monte Carlo}}\\[6pt]
-  {\large MC sampling, statistical physics, random walks}
+  {\large MC sampling, statistical physics, reweighting, scientific visualization}\\[4pt]
+  {Christian Bierlich, Department of Physics, Lund University,}\\
+  {E-mail: \texttt{christian.bierlich@fysik.lu.se}}
 \end{center}
 
 \vspace{0.75em}
@@ -63,7 +65,7 @@ and our task is now to calculate the microscopic entropy, and see how it changes
   \begin{center}
   \includegraphics[width=0.8\textwidth]{boltzmann-grave.jpg}
   \end{center}
-  \caption{\label{fig:boltzmann}Ludwig Boltzmann (1844–1906), Austrian physicist and one of the founders of statistical mechanics. He established the microscopic interpretation of entropy, relating it to the number of accessible microstates through eq. \eqref{eq:entropy-def} This relation is famously engraved on his tombstone in Vienna’s Zentralfriedhof cemetery, as seen on the picture (Credit: \href{http://users.fred.net/tds/lab/images/boltzmann/}{Thomas D. Schneider, MIT}).
+  \caption{\label{fig:boltzmann}Ludwig Boltzmann (1844–1906), Austrian physicist and one of the founders of statistical mechanics. He established the microscopic interpretation of entropy, relating it to the number of accessible microstates through eq. \eqref{eq:entropy-def} This relation is famously engraved on his tombstone in Vienna’s Zentralfriedhof cemetery, as seen in the picture (Credit: \href{http://users.fred.net/tds/lab/images/boltzmann/}{Thomas D. Schneider, MIT}).
   Boltzmann’s work laid the foundation for modern thermodynamics, kinetic theory, and statistical physics.}
 \end{figure}
 
@@ -101,7 +103,7 @@ Comparing to Hooke's law: $f = kL$, we identify an entropic spring constant $k =
   \item Set up reasonable data structures, a \texttt{Link} class and a \texttt{RubberBand} class both holding relevant parameters. The \texttt{RubberBand} class should have a method which calculates the total length $L$. The constructor of \texttt{RubberBand} should take $N$ as a parameter, and randomly sample \texttt{Link}s pointing in $+$ -or $-$ direction, and store them as a data member.
   \item Monte Carlo sample a large number of rubber bands. Let $a = 1$ for simplicity, and let $N=100$.
   \item Make a histogram of the $P(L)$-distribution. Compare to the analytic result: $P(L) = \Omega(N,n)/2^N$ (remember: $\Omega$ is the number of microstates with extension $L$, $2^N$ is the total number of microstates. The ratio is the probability.)
-  \item Your comparison should (at least) consist of plotting the two overlaid with each other, a plot of the ratio of the two (unity means identical; you could also use purity $S/(S+B)$ if you wish) and some sort of quantitative measure, such as $\chi^2/$ndf. In figure \ref{fig:demo-fig} you can see what the figure should look like and with inspiration for how to plot it and present it. 
+  \item Your comparison should (at least) consist of plotting the two overlaid with each other, a plot of the ratio of the two (unity means identical; you could also use purity $S/(S+B)$ if you wish) and some sort of quantitative measure, such as $\chi^2/$ndf. In figure \ref{fig:demo-fig} you can see what the figure should look like, with inspiration for how to plot and present it. 
 \end{itemize}
 
 \begin{figure}
@@ -190,7 +192,7 @@ matching exactly what was found in eq. \eqref{eq:hookes-law}. The task is now to
   \[\langle L \rangle(f) = \frac{1}{M}\sum^M_i L_i(f),\]
   and its standard deviation.
   \item Plot $\langle L \rangle$ as a function of $f \in [0,2.5]$. Compare to the analytic results derived in eq. \eqref{eq:full-analytic}.
-  \item Use your simulation to extract the effective spring constant $k_\text{eff}$ by fitting $\langle L \rangle$ vs. $f$ in the linear region. Does $k_\text{eff}$ agree with the theoretical value $k_B T/(Na^2)$? (you could use the error of the fit to make the agreement quantitative, but you don't have to)
+  \item Use your simulation to extract the effective spring constant $k_\text{eff}$ by fitting $\langle L \rangle$ vs. $f$ in the linear region. Does $k_\text{eff}$ agree with the theoretical value $k_B T/(Na^2)$? (you could use the error from the fit to make the agreement quantitative, but you don't have to)
   \item Finally: what happens when $f$ becomes large? Show that the distribution $P_f(L)$ becomes narrow and strongly shifted, and that the linear approximation (Hooke's law) breaks down. You can do this by plotting the standard deviation as a shaded area around the mean, and plot the linear fit along with it.
 \end{itemize}
 
@@ -225,7 +227,7 @@ Real polymers are not made up of completely freely flipping links. Neighboring l
    -1 & \text{when pointing in the }-\text{ direction}.
  \end{cases}
 \end{equation}
-Let each link ($i$) get an energy penalty of $-Js_is_{i+1}$ from its neighbor on one side ($i+1$). $J$ is the ``stiffness'', which here is $\geq 0$. A large $J$ means that aligned neighboring links are energetically favored, while oppositely oriented links are penalized. The corrected version of the microstate energy now reads:
+Let neighboring links ($i$ and $i+1$) interact by adding a term to the energy $-Js_is_{i+1}$. $J$ is the ``stiffness'', which here is $\geq 0$. A large $J$ means that aligned neighboring links are energetically favored, while oppositely oriented links are penalized. The corrected version of the microstate energy now reads:
 \begin{equation}
 \label{eq:ising-hamiltonian}
   E(\{s_i\}) = E_0 - fL- J\sum^{N-1}_{i=1}s_i s_{i+1}\text{, with: } L = a\sum^N_{i=1} s_i.
@@ -237,27 +239,47 @@ The Boltzmann weight of such a state is:
 This means that we can reweight our microstates to ones with correlations. In the following we will generate samples at fixed $f$ with direct sampling (like you implemented in the previous task) and reweight only in $J$. The part of the weight including the force therefore drops out.
 
 \begin{itemize}
-  \item Start by revisting your \texttt{Link} class, and ensure that you are storing the links directions as $-1$ or $+1$ in the negative and positive directions respectively, to mirror the definition of $s_i$.
+  \item Start by revisiting your \texttt{Link} class, and ensure that you are storing the links directions as $-1$ or $+1$ in the negative and positive directions respectively, to mirror the definition of $s_i$.
   \item Make a derived class of your \texttt{RubberBand} class, call it e.g. \texttt{CorrelatedRubberBand}, where you override your previously implemented method for calculating the weight when a force is applied to return:
   \[w(\text{microstate}) = e^{\beta J\sum^{N-1}_{i=1}s_i s_{i+1}}.\]
   The power of a derived class with an overridden weight method is, that you can now \textit{reuse all your previous code} for analyzing reweighted samples, only replacing \texttt{RubberBand} with \texttt{CorrelatedRubberBand}.
-  \item Investigate the behaviour of combining generation with fixed $f$either positive or negative and changing $J$. You can plot the $L$ distribution in a few cases and compare to the theoretical curve at the same fixed $f$ but with no $J$. Show that the presence of a $J>0$ seems to enhance and slightly skew the pull no matter the sign of $f$. What is the physical mechanism?
+  \item Investigate the behaviour of combining generation with fixed $f$ (either positive or negative) and changing $J$. You can plot the $L$ distribution in a few cases and compare to the theoretical curve at the same fixed $f$ but with no $J$. Show that the presence of a $J>0$ seems to enhance and slightly skew the pull regardless of the sign of $f$. What is the physical mechanism?
   \item Select a value of $f$, vary $J$ and plot $\mu_\text{eff}/M$ vs $J$. How much can we vary $J$ using reweighting? Can you think of ideas to improve our coverage?
 \end{itemize}
 
 \subsection*{Epilogue: Realistic models}
-The model you have just simulated in the final task is equivalent to the one-dimensional \textit{Ising model}, originally invented to describe magnetism in materials. In that context, each link $s_i = \pm 1$ represents a tiny magnetic moment (a ``spin'') that can point up or down, while the parameter $J$ describes how strongly neighboring spins prefer to align. The external force $f$ in our rubber band plays exactly the same role as an external magnetic field.
+The model you have just simulated in the final task is equivalent to
+the one-dimensional \textit{Ising model}, originally invented to describe magnetism in materials. In that context, each link 
+$s_i = \pm 1$ represents a tiny magnetic moment (a ``spin'') that can
+ point up or down, while the parameter $J$ describes how strongly
+  neighboring spins prefer to align. The external force $f$ in our 
+  rubber band plays exactly the same role as an external magnetic field.
 
-In polymer physics, this simple model already captures important qualitative behavior. Real molecules such as DNA are not freely jointed: chemical and electrostatic interactions give them a \textit{bending stiffness}. Neighboring molecular segments tend to align over some typical distance before they bend, leading to what is called a \textbf{persistence length}. In our one-dimensional model, the persistence length is closely related to how long segments of consecutive links point in the same direction — this is the \textit{correlation length} of the model.
+In polymer physics, this simple model already captures important qualitative behavior. 
+Real molecules such as DNA are not freely jointed: chemical and electrostatic interactions 
+give them a \textit{bending stiffness}. Neighboring molecular segments tend to align over 
+some typical distance before they bend, leading to what is called a \textbf{persistence length}. 
+In our one-dimensional model, the persistence length is closely related to how long segments of 
+consecutive links point in the same direction — this is the \textit{correlation length} of the model.
 
-Analytic solutions for correlated systems like this quickly become difficult. The one-dimensional Ising model can still be solved exactly with advanced methods, but already in two dimensions the solution — found by Lars Onsager in 1944 — is a classic milestone in theoretical physics. In three dimensions, no exact solution is known even today.
+Analytic solutions for correlated systems like this quickly become difficult. The one-dimensional 
+Ising model can still be solved exactly with advanced methods, but already in two dimensions the 
+solution — found by Lars Onsager in 1944 — is a classic milestone in theoretical physics. In three 
+dimensions, no exact solution is known even today.
 
-From the computational side, however, extending the model to higher dimensions is entirely feasible. The underlying Monte Carlo logic remains the same: generate configurations, assign weights, and compute observables as averages. Only the bookkeeping (neighbors, boundaries, and visualization) becomes more involved. Modern simulations of polymers, proteins, or magnetic materials rely on exactly these ideas, just implemented efficiently and in more complex geometries.
+From the computational side, however, extending the model to higher dimensions is entirely feasible. 
+The underlying Monte Carlo logic remains the same: generate configurations, assign weights, and compute 
+observables as averages. Only the bookkeeping (neighbors, boundaries, and visualization) becomes more 
+involved. Modern simulations of polymers, proteins, or magnetic materials rely on exactly these ideas, 
+just implemented efficiently and in more complex geometries.
 
-Looking forward, this small project has given you a foundation for exploring far richer systems: from polymers and biophysics to phase transitions and materials science. The same statistical reasoning and sampling methods scale far beyond a one-dimensional rubber band — into the models that describe the microscopic structure of our physical world.
+Looking forward, this small project has given you a foundation for exploring far richer systems: from 
+polymers and biophysics to phase transitions and materials science. The same statistical reasoning and 
+sampling methods scale far beyond a one-dimensional rubber band — into the models that describe the 
+microscopic structure of our physical world.
 
 \subsection*{What to submit?}
-Readable, documented code in a merge request to the exercise project. You should clearly describe your results and the methods used. It must at least include:
+Readable, documented code in a merge request to the exercise project. You should clearly describe your results and the methods used. It must include at least:
 \begin{itemize}
   \item \textbf{Code:}
   \begin{itemize}
