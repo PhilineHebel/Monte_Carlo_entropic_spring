@@ -43,3 +43,7 @@ The project is self-contained; all equations, hints, and expected outputs are in
 You may use your own structure for organizing code (e.g. `src/`, `figures/`, etc.), but keep it clean and documented.
 
 Use a fixed random seed for reproducibility.
+
+For inspiration, here is a visualization done by Benjamin Bolling, a former student of this course.
+
+![](rubberband_visualization.mp4)
