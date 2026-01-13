@@ -46,4 +46,4 @@ Use a fixed random seed for reproducibility.
 
 For inspiration, here is a visualization done by Benjamin Bolling, a former student of this course.
 
-![](rubberband_visualization.mp4)
+![](rubberband-visualization.mp4)
