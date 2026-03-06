@@ -1,0 +1,3 @@
+[submodule "monte-carlo-practise"]
+	path = monte-carlo-practise
+	url = git@gitlab.com:comp-phys-ai/projects/monte-carlo-practise.git
