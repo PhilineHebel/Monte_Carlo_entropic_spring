@@ -1,0 +1,24 @@
+# dependencies
+figure/
+
+# env files
+.env
+
+# other useless files
+__pycache__/
+*.pyc
+
+# build output
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+.venv/
+venv/
+.ipynb_checkpoints/
+*.h5
+*.json 
