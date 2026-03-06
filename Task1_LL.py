@@ -1,15 +1,9 @@
 import numpy as np 
-
 from scipy.special import binom 
-import matplotlib as mpl
-mpl.use('TkAgg')
-mpl.rcParams.update(mpl.rcParamsDefault)
 import matplotlib.pyplot as plt 
 
-plt.close('all')
 rng = np.random.default_rng(12345)
-plt.rcParams.update(plt.rcParamsDefault)
-plt.close('all')
+
 
 class Link:
 
@@ -127,6 +121,6 @@ def plot_incl_chi2(ax):
 
     plt.show()
 
-plt.close('all')
+
 fig1, ax_1 = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
 plot_incl_chi2(ax_1)
