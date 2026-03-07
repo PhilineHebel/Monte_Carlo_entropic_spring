@@ -19,10 +19,10 @@ class Link:
             return 0 #- direction 
 
 class RubberBand(Link):
-    def __init__(self, N = 100, a = 1):
+    def __init__(self, N = 100, a = 1, beta = 1):
         self.N = N
         self.a = a
-        self.length = None
+        self.beta = beta
     
     def n_positive(self):
         direction_list = []
@@ -33,12 +33,16 @@ class RubberBand(Link):
     def length_L(self):
         self.length = int(self.a*(2*self.n_positive() - self.N))
         return self.length
+    
+    def weight(self, f, L):
+        w = np.exp(self.beta*f*L)
+        return w
 
 # --------------------------
 # Histrogran plot function 
 # --------------------------
 
-def compareTHandMC(axs, mcSamples, yTh):
+def compareTHandMC(axs, mcSamples, yTh, weights = None, f = None):
     # Build the histogram
     # Allowed values gives our bins
     dx = 1
@@ -49,7 +53,10 @@ def compareTHandMC(axs, mcSamples, yTh):
     edges.append(lengths[-1] + dx)
 
     # Make a histogram of the result
-    counts, _ = np.histogram(mcSamples, bins = edges)
+    if weights is None: 
+        counts, _ = np.histogram(mcSamples, bins = edges)
+    else:
+        counts, _ = np.histogram(mcSamples, weights=weights, bins = edges)
 
     # Normalize the histogram
     Pmc = counts / counts.sum()
@@ -57,7 +64,11 @@ def compareTHandMC(axs, mcSamples, yTh):
     # theory curve 
     th_points = []
     for L in lengths:
-        th_points.append(yTh(L))
+        if f is None:
+            th_points.append(yTh(L))
+        else:
+            th_points.append(yTh(L, f))
+        
 
     # Make the ratio mc/th for plotting
     ratio = [mc / th for mc, th in zip(Pmc,th_points)]
@@ -76,9 +87,16 @@ def compareTHandMC(axs, mcSamples, yTh):
     ax1 = axs[1]
 
     # Make the top plot
-    ax0.step(lengths, Pmc, where='mid',label='Monte Carlo')
-    ax0.plot(lengths, th_points, color='black', label='Exact solution')
+    if f is None:
+        force = 0
+    else:
+        force = f
+
+    ax0.step(lengths, Pmc, where='mid',label= f'Monte Carlo, force={force}')
+    ax0.plot(lengths, th_points, linestyle = "--", label=f'Exact solution, force={force}')
     ax0.set_ylabel(r"P(L/a)")
+    if f is not None:
+        ax0.set_ylim(0, 0.14)
 
     # Make the ratio plot
     ax1.step(lengths, ratio, where='mid')
@@ -86,16 +104,17 @@ def compareTHandMC(axs, mcSamples, yTh):
     ax1.set_ylim(0.2, 1.8)
     # Put the chi2 on the plot
     s = f"{chi2/ndf:.3f}"
-    ax1.text(0.12,0.92, r"$\chi^2/$ndf = "+s, horizontalalignment='center',
-                verticalalignment='center', transform=axs[0].transAxes)
+    if f is None:
+        ax1.text(0.12,0.92, r"$\chi^2/$ndf = "+s, horizontalalignment='center',
+                    verticalalignment='center', transform=axs[0].transAxes)
 
     ax1.set_xlabel(r"L/a")
     ax1.set_ylabel(r"Ratio MC/exact")
 
     ax0.legend()
-    fname = f"plots/unbiased_distribution.png"
-    fig.savefig(fname)
-    print("saved", fname)
+    #f_path = f"plots/{fname}.png"
+    #plt.savefig(f_path)
+    #print("saved", f_path)
     return ax0, ax1
 
 # -----------------------
@@ -106,33 +125,42 @@ def binomial_coeff(L):
     N = RubberBand().N
     a = RubberBand().a
     
-    n = int((L + a*N)/(2*a)) #inverse of length function
+    n = int((L/a + N)/2) #inverse of length function
     microstates = comb(N, n) # math function that computes the binomial coefficient 
     return microstates
 
-def exact_distribution(L):
-    bino_coeff = binomial_coeff(L)
-    P_L = bino_coeff/(2**RubberBand().N)
-    return P_L
+def exact_distribution(L, f= None):
+    if f is None:
+        bino_coeff = binomial_coeff(L)
+        P = bino_coeff/(2**RubberBand().N)
+        return P
+    else:   #applied force
+        beta = RubberBand().beta 
+        Z = sum([binomial_coeff(L)*np.exp(beta*f*L) for L in range(-100, 101, 2)])
+        P_f = (binomial_coeff(L)*np.exp(beta*f*L))/(Z)
+        return P_f
 
 # ------------------------
 # Monte Carlo sampling
 # ------------------------
-
 M = 1000000
-mc_lengths = np.zeros(M)
-#link = Link()
 
-for i in range(M):
-    L = RubberBand().length_L()
-    mc_lengths[i] = L
+if __name__ == "__main__":
+    mc_lengths = np.zeros(M)
+    #link = Link()
 
-# save sampled lengths to file
-np.savetxt("mc_RubberBandLengths.txt", mc_lengths, fmt="%d") #fmt="%d" forces integer output
+    for i in range(M):
+        L = RubberBand().length_L()
+        mc_lengths[i] = L
 
-# make plot: 
-fig, axs = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
-compareTHandMC(axs, mc_lengths, exact_distribution)
+    # save sampled lengths to file
+    np.savetxt("mc_RubberBandLengths.txt", mc_lengths, fmt="%d") #fmt="%d" forces integer output
 
+    # make plot: 
+    fig, axs = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
+    compareTHandMC(axs, mc_lengths, exact_distribution)
+    f_path = "plots/unbiased_distribution.png"
+    fig.savefig(f_path)
+    print("saved", f_path)
 
     
