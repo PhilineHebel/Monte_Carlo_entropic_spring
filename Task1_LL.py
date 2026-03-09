@@ -32,7 +32,7 @@ class RubberBand:
     def __init__(self, link: Link, N = 100):  
         self.N = N 
         self.link = link 
-        self.structure = None 
+        self.structure = [] 
 
 
     def simulate(self): 
@@ -45,8 +45,9 @@ class RubberBand:
     
 
     def n_plus(self): 
-        structure = self.simulate()
-        n_plus = sum(structure)
+        if not self.structure: 
+            self.simulate()
+        n_plus = sum(self.structure)
 
         return n_plus 
 
@@ -56,12 +57,9 @@ class RubberBand:
 
         return L
     
-    def boltzmann_weight(self, f, L = None): 
+    def boltzmann_weight(self, f): 
         beta = 1   # ?? 
-        if L is None: 
-            w = np.exp(beta*f*self.L())
-        else: 
-            w = np.exp(beta*f*L)
+        w = np.exp(beta*f*self.L())
 
         return w
 
@@ -75,14 +73,14 @@ def microstates(L, N, a):
     omega = binom(N,n)
     return omega
 
-def theory(L, f = None):
+def theory(L, f = 0):
     N = RubberBand(Link()).N
     a = Link().a 
     beta = 1
 
     if (L/a + N) % 2 == 0: 
         omega = microstates(L,N,a)
-        if f is None: 
+        if not f: 
             P = omega / 2**N
         else: 
             Z = sum(microstates(l,N,a) * np.exp(beta*f*l) for l in range(-N, N + 1, 2))
@@ -96,7 +94,7 @@ def theory(L, f = None):
 # Plotting and computing chi^2 / ndf
 #----------------------------
 
-def plot_incl_chi2(ax, samples, weights=None, f=None):
+def plot_incl_chi2(ax, samples, weights=None, f=0):
     
     # Build the histogram
     # Allowed values gives our bins
@@ -130,9 +128,9 @@ def plot_incl_chi2(ax, samples, weights=None, f=None):
         ndf -= 1 
 
     ax1, ax2 = ax[0], ax[1]
-    ax1.step(vals, Pmc, where='mid',label='Monte Carlo', fillstyle='none')
-    ax1.plot(vals, yTh, color='black', label='Exact solution')
-    ax1.set_ylim(0,0.1)
+    ax1.step(vals, Pmc, where='mid',label=f'Monte Carlo, f={f}', fillstyle='none')
+    ax1.plot(vals, yTh, label=f'Exact solution, f={f}', linewidth = 1)
+    ax1.set_ylim(0, np.max(yTh)+0.02)
     # Make the ratio plot
     ax2.step(vals, ratio, where='mid', fillstyle='none')
     ax2.plot(vals, [1 for _ in vals], color='black')
@@ -146,29 +144,21 @@ def plot_incl_chi2(ax, samples, weights=None, f=None):
     ax2.set_ylabel(r"Ratio MC/exact")
     ax1.legend()
 
-    plt.show()
 
 #----------------------------
 # Monte Carlo simulation
 #----------------------------
 
+M = 100_000
+N = 100
+l5 = Link()
+
+rb_list = [RubberBand(l5) for _ in range(M)]
+lengths5 = [rb.L() for rb in rb_list]
+
 if __name__ == '__main__': 
 
-    M = 100_000
-    N = 100
-    l5 = Link()
-    rb5 = RubberBand(l5)
-
-    samples5 = []
-    weights = []
-
-    for _ in range(M):
-        L = rb5.L()
-        samples5.append(L)
-        weights.append(rb5.boltzmann_weight(L, 0.1))
-
     fig1, ax_1 = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
-    plot_incl_chi2(ax_1, samples5)
+    plot_incl_chi2(ax_1, lengths5)
 
-    fig2, ax_2 = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
-    plot_incl_chi2(ax_2, samples5, weights, f=0.1)
+    plt.show()
