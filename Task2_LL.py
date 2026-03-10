@@ -18,7 +18,7 @@ def weighted_histograms(f_vals):
     fig, ax = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
     for f in f_vals: 
         wgt = weights(f, rb_list)
-        plot_incl_chi2(ax, lengths5, wgt, f)
+        plot_incl_chi2(ax, lengths5, wgt, f)   # use rb.length()
     plt.show()
 
 

@@ -14,7 +14,7 @@ rng = np.random.default_rng(12345)
 
 class Link:
 
-    def __init__(self, a = 1, p_plus = 0.5): 
+    def __init__(self, a = 1, p_plus=0.5): 
         self.p_plus = p_plus
         self.a = a 
 
@@ -29,7 +29,9 @@ class Link:
 
 class RubberBand:
 
-    def __init__(self, link: Link, N = 100):  
+    def __init__(self, link=None, N=100, beta=1, f=0):  
+        self.beta = beta
+        self.f = f
         self.N = N 
         self.link = link 
         self.structure = [] 
@@ -57,9 +59,8 @@ class RubberBand:
 
         return L
     
-    def boltzmann_weight(self, f): 
-        beta = 1   # ?? 
-        w = np.exp(beta*f*self.L())
+    def boltzmann_weight(self, f):  
+        w = np.exp(self.beta*f*self.L())
 
         return w
 
