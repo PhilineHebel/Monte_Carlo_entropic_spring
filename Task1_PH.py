@@ -13,21 +13,25 @@ class Link:
         
     def direction(self):
         R = rng.random(1)
-        if R > 0.5:
+        if R < self.p_plus:
             return 1 #+ direction
         else:
             return 0 #- direction 
 
-class RubberBand(Link):
-    def __init__(self, N = 100, a = 1, beta = 1):
+class RubberBand:
+    def __init__(self, link = None, N = 100, a = 1, beta = 1, kbt = None, force = 0):
+        self.link = link
         self.N = N
         self.a = a
         self.beta = beta
+        self.kbt = kbt
+        self.force = force 
+    
     
     def n_positive(self):
         direction_list = []
         for i in range(self.N):
-            direction_list.append(self.direction())
+            direction_list.append(self.link.direction())
         return sum(direction_list)
     
     def length_L(self):
@@ -41,6 +45,8 @@ class RubberBand(Link):
 # --------------------------
 # Histrogran plot function 
 # --------------------------
+#link = Link() # link needs to be defined somehwhere to have excess to variables in RubberBand constructor(but may be redefined later)
+rband = RubberBand() #change here if I want to change N, a, beta, kbt, force
 
 def compareTHandMC(axs, mcSamples, yTh, weights = None, f = None):
     # Build the histogram
@@ -122,8 +128,8 @@ def compareTHandMC(axs, mcSamples, yTh, weights = None, f = None):
 # -----------------------
 
 def binomial_coeff(L):
-    N = RubberBand().N
-    a = RubberBand().a
+    N = rband.N
+    a = rband.a
     
     n = int((L/a + N)/2) #inverse of length function
     microstates = comb(N, n) # math function that computes the binomial coefficient 
@@ -132,10 +138,10 @@ def binomial_coeff(L):
 def exact_distribution(L, f= None):
     if f is None:
         bino_coeff = binomial_coeff(L)
-        P = bino_coeff/(2**RubberBand().N)
+        P = bino_coeff/(2**rband.N)
         return P
     else:   #applied force
-        beta = RubberBand().beta 
+        beta = rband.beta 
         Z = sum([binomial_coeff(L)*np.exp(beta*f*L) for L in range(-100, 101, 2)])
         P_f = (binomial_coeff(L)*np.exp(beta*f*L))/(Z)
         return P_f
@@ -143,14 +149,16 @@ def exact_distribution(L, f= None):
 # ------------------------
 # Monte Carlo sampling
 # ------------------------
-M = 1000000
 
 if __name__ == "__main__":
+    M = 1000000
+    M = 100
+    
     mc_lengths = np.zeros(M)
-    #link = Link()
+    link = Link()
 
     for i in range(M):
-        L = RubberBand().length_L()
+        L = RubberBand(link).length_L()
         mc_lengths[i] = L
 
     # save sampled lengths to file
@@ -159,7 +167,7 @@ if __name__ == "__main__":
     # make plot: 
     fig, axs = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
     compareTHandMC(axs, mc_lengths, exact_distribution)
-    f_path = "plots/unbiased_distribution.png"
+    f_path = "plots/unbiased_distribution_test.png"
     fig.savefig(f_path)
     print("saved", f_path)
 
