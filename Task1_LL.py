@@ -21,10 +21,10 @@ class Link:
     def direction(self):
         R = rng.random()
         if R <= self.p_plus:
-            d = 1
+            d = 1; s = 1
         else: 
-            d = 0
-        return d
+            d = 0; s = -1
+        return d, s
 
 
 class RubberBand:
@@ -35,13 +35,17 @@ class RubberBand:
         self.N = N 
         self.link = link 
         self.structure = [] 
+        self.s = []
 
 
     def simulate(self): 
         self.structure = []
+        self.s = []
         for i in range(self.N): 
-            n_p = self.link.direction()
+            n_p = self.link.direction()[0]
+            s_i = self.link.direction()[1]
             self.structure.append(n_p)
+            self.s.append(s_i)
 
         return self.structure
     
