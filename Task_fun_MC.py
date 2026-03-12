@@ -9,19 +9,23 @@ class Link:
         self.a = a
         self.d = direction
 
+
             
 class RubberBand:
-    def __init__(self, band_links, N, a, beta):
+    def __init__(self, band_links, N, a, beta, f=None):
         self.band_links = band_links
         self.N = N
         self.a = a
-        self.L = self.length()
         self.beta = beta
+        self.L = self.length()
+        if f is not None: 
+            self.f = f
+        
+            
 
     def length(self):
         sum = 0
         for link in self.band_links:
-            #print("link: ", link)
             if(link.d == 1): sum += 1
             else: sum -= 1
         return sum * self.a
@@ -63,6 +67,8 @@ def histogram(axs, all_Bands, N , a, f):
     mcSamples = []
     weights = []
     for i in range(M):
+        print('L = ', all_Bands[i].L)
+
         mcSamples.append(all_Bands[i].L)
         weights.append(all_Bands[i].Boltzmann_weight(f))
 
@@ -106,14 +112,17 @@ def histogram(axs, all_Bands, N , a, f):
 
 
 
-def fill_band(N, a):
+def fill_band(N, a, beta, f = None):
 
     links_in_band = []
+    pPlus = 0.5
+    if f is not None:
+        pPlus = (1/2) * (1 + np.tanh(beta*f*a))
 
     for i in range(N):
         R = rng.random()
-        if(0.5 < R): direction = 1
+        if(pPlus > R): direction = 1
         else: direction = -1
-
-        links_in_band.append(Link(direction, a))
+        links_in_band.append(Link(direction, a))       
+    
     return links_in_band

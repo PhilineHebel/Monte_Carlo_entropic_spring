@@ -6,11 +6,12 @@ import numpy as np
 N = 100
 M = 100_000
 a = 1
-f = 0.1
+f = 3
+beta = 1
 
 BandList = []
 
-for i in range(M): BandList.append(RubberBand(fill_band(N, a), N, a, 1))
+for i in range(M): BandList.append(RubberBand(fill_band(N, a, beta), N, a, 1))
 
 fig1, ax_1 = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
 histogram(ax_1, BandList, N , a, f)
