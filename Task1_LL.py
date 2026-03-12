@@ -161,6 +161,8 @@ l5 = Link()
 rb_list = [RubberBand(l5) for _ in range(M)]
 lengths5 = [rb.L() for rb in rb_list]
 
+print(rb_list)
+
 if __name__ == '__main__': 
 
     fig1, ax_1 = plt.subplots(2, 1, sharex=True, height_ratios=[2, 1])
