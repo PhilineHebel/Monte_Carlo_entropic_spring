@@ -9,7 +9,7 @@ a = 1
 beta = 1
 
 BandList = []
-for i in range(M): BandList.append(RubberBand(fill_ban(N, a), N, a, beta))
+for i in range(M): BandList.append(RubberBand(fill_band(N, a), N, a, beta))
 
 
 forces_1 = [0.01, 0.05, 0.1]
@@ -26,3 +26,4 @@ for f in forces_2:
 
 ax_3[0].set_ylim(top=0.15)
 plt.show()
+

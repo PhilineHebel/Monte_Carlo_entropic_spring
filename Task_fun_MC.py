@@ -106,7 +106,7 @@ def histogram(axs, all_Bands, N , a, f):
 
 
 
-def fill_ban(N, a):
+def fill_band(N, a):
 
     links_in_band = []
 
