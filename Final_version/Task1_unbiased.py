@@ -73,8 +73,12 @@ def plot_incl_chi2(ax, samples, weights=None, f=0):
     ax1.plot(vals, yTh, label=f'Exact solution, f={f}', linewidth = 1)
     ax1.set_ylim(0, np.max(yTh)+0.02)
     # Make the ratio plot
-    ax2.step(vals, ratio, where='mid', fillstyle='none')
-    ax2.plot(vals, [1 for _ in vals], color='black')
+    if f == 0:
+        ax2.step(vals, ratio, where='mid', fillstyle='none')
+    else:
+        ax2.step(vals, ratio, where='mid', fillstyle='none', label = f"f={f}")
+        ax2.legend()
+    ax2.plot(vals, [1 for _ in vals], color='black', linestyle = "--")
     ax2.set_ylim(0.8, 1.2)
     # Put the chi2 on the plot
     if weights is None:
