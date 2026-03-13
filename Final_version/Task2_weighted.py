@@ -1,5 +1,6 @@
 import numpy as np 
-from Task1 import *
+from Task1_unbiased import plot_incl_chi2, M
+from classes import *
 
 #---------------------
 # Compute weights
@@ -31,3 +32,7 @@ def plot_muEff(ax, lengths):
     ax.set_xlabel('force')
     ax.set_ylabel(r'$\mu_{Eff}$ / M')
  
+
+
+def run(): #to call from main
+    print("Running Task 2, applying weights to unbiased distribution, to simulate applied forces:")

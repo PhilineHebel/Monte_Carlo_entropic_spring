@@ -1,12 +1,13 @@
 import matplotlib.pyplot as plt 
 import numpy as np 
 
-import Task1 as T1
-import Task2 as T2
-import Task3 as T3
+import Task1_unbiased as T1
+import Task2_weighted as T2
+import Task3_directF as T3
+
 
 # Loading lengths from text files
-lengths = np.loadtxt("RubberBandLengths_at_Forces/unbiased_RubberBandLengths.txt")
+lengths = np.loadtxt("RubberBandLengths/unbiased_RubberBandLengths.txt")
 
 
 # ------------------
@@ -42,7 +43,7 @@ print("saved", f_path)
 
 
 # sample size ratio
-fig, axs = plt.subplots(figsize=(5,4))
+fig, axs = plt.subplots()
 T2.plot_muEff(axs,lengths)
 f_path = "plots/sample_size_ratio.png"
 fig.savefig(f_path)
@@ -53,9 +54,11 @@ print("saved", f_path)
 # plotting for Task3; direct forces
 # ------------------
 
-forces = np.linspace(0, 2.5, 50)
-fig, axs = plt.subplots(figsize=(5,4))
-T3.plot_mean_ext(forces, M=5000, ax=axs, k_eff = T3.k_eff, k_theory= T3.k_theory)
+#forces = np.linspace(0, 2.5, 50)
+fig, axs = plt.subplots()
+T3.plot_mean_ext(T3.forces, M=5000, ax=axs, k_eff = T3.k_eff, k_theory= T3.k_theory)
+T3.lin_fit(T3.forces, np.array(T3.ext), f_max=0.5, ax= axs)
+axs.set_ylim(0,120)
 f_path = "plots/mean_length_vs_plot.png"
 fig.savefig(f_path)
 print("saved", f_path)

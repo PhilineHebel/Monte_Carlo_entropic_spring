@@ -1,5 +1,6 @@
 import numpy as np 
-from Task1 import * 
+import os
+from classes import *
 
 #----------------------------
 # Compute p_plus
@@ -21,12 +22,13 @@ def mean_extension(lengths, M):
     return m_ext, sigma 
 
 
-def plot_mean_ext(force, M, ax= None, k_eff = None, k_theory = None):
+def plot_mean_ext(forces, M, ax= None, k_eff = None, k_theory = None):
     mean_ex = []
     std_dev = []
     theory_ext = []
-    for f in force: 
-        _, L = MonteCarlo_biased(f, M)
+    for f in forces: 
+        MonteCarlo_biased(f, M)
+        L = np.loadtxt(f"RubberBandLengths/Lengths_force_{f:.3f}.txt")
         m_ext, sigma = mean_extension(L, M)
         mean_ex.append(m_ext)
         std_dev.append(sigma)
@@ -35,9 +37,9 @@ def plot_mean_ext(force, M, ax= None, k_eff = None, k_theory = None):
     lower_bound = np.array(mean_ex) - np.array(std_dev)
     upper_bound =  np.array(mean_ex) + np.array(std_dev)
     if ax is not None:
-        ax.plot(force, mean_ex, label = 'MC solution')
-        ax.plot(force, theory_ext, ls = 'dotted', label = 'analytic solution')
-        ax.fill_between(force, lower_bound, upper_bound, label=r'$\sigma$', facecolor='grey', alpha=0.4)
+        ax.plot(forces, mean_ex, marker = "o", linestyle = "None", label = 'MC solution')
+        ax.plot(forces, theory_ext, ls = '--', lw = 3, label = 'analytic solution')
+        ax.fill_between(forces, lower_bound, upper_bound, label=r'$\sigma$', facecolor='grey', alpha=0.4)
         ax.text(0.05,145, rf'$k_{{eff}}$ = {k_eff:.4f}, $k_{{th}}$ = {k_theory}')
         ax.legend()
         ax.set_xlabel('force')
@@ -67,12 +69,14 @@ def MonteCarlo_biased(force, M):
     p_plus_b = p_plus(rb)
     l_biased = Link(p_plus=p_plus_b)
 
-    rb_list_b = [RubberBand(link=l_biased, f=force) for _ in range(M)]
+    path = f"RubberBandLengths/Lengths_force_{force:.3f}.txt"
+    if os.path.exists(path) == False:
+        rb_list_b = [RubberBand(link=l_biased, f=force) for _ in range(M)]
+        lengths_b = [rb.L() for rb in rb_list_b]
+        np.savetxt(path, lengths_b, fmt="%d") #fmt="%d" forces integer output
+        print(f"Monte Carlo simulated rubber band lengths for force {force:.3f} were generated and saved in {path}.")
 
-    
-    lengths_b = [rb.L() for rb in rb_list_b]
 
-    return rb_list_b, lengths_b
 
 #----------------------------
 # Linear fitting 
@@ -95,18 +99,3 @@ k_eff = 1/a
 k_theory = 1 / (RubberBand().beta * RubberBand().N * Link().a**2)
 print(f'From fitting: k_eff = {k_eff:.4f} \nFrom theory: k_theoy = {k_theory}')
 
-'''
-if __name__ == '__main__': 
-
-    forces = np.linspace(0, 2.5, 50)
-    fig, ax = plt.subplots()
-    ext = plot_mean_ext(forces, M=5000, ax=ax)
-
-    a, _ = lin_fit(forces, np.array(ext), f_max=0.5, ax=ax)
-    k_eff = 1/a
-    k_theory = 1 / (RubberBand().beta * RubberBand().N * Link().a**2)
-    ax.text(0.05,145, rf'$k_{{eff}}$ = {k_eff:.4f}, $k_{{th}}$ = {k_theory}')
-    print(f'From fitting: k_eff = {k_eff:.4f} \nFrom theory: k_theoy = {k_theory}')
-    
-    plt.show()
-'''

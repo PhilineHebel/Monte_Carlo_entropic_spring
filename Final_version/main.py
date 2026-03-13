@@ -1,17 +1,18 @@
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--NeuralNetwork", choices=["1", "2", "both"], default="1")
-    args = parser.parse_args()
+import argparse
 
-    if args.NeuralNetwork in ["1", "both"]:
-        MLP_model = run_MLP1()
-        performance = run_test_performance(MLP_model)
-        apply_nn(MLP_model, performance)
+print("Running Task 1, generating unbiased distribution of Rubber Band lengths:")
+import Task1_unbiased
 
-    if args.NeuralNetwork in ["2", "both"]:
-        MLP_model = run_MLP2()
-        performance = run_test_performance(MLP_model)
-        apply_nn(MLP_model, performance)
+print("Running Task 2, applying weights to unbiased distribution, to simulate applied forces:")
+import Task2_weighted
 
-if __name__ == "__main__":
-    main()
+print("Running Task 3, generating biased distributions when direct forces are applied:")
+import Task3_directF
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--NoPlots", action="store_true", help="Enable plotting")
+args = parser.parse_args()
+
+if not args.NoPlots:
+    print("Plotting:")
+    import plotting
