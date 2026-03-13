@@ -70,6 +70,7 @@ def MonteCarlo_biased(force, M):
     l_biased = Link(p_plus=p_plus_b)
 
     path = f"RubberBandLengths/Lengths_force_{force:.3f}.txt"
+    os.makedirs("RubberBandLengths", exist_ok=True)
     if os.path.exists(path) == False:
         rb_list_b = [RubberBand(link=l_biased, f=force) for _ in range(M)]
         lengths_b = [rb.L() for rb in rb_list_b]

@@ -95,6 +95,7 @@ N = RubberBand().N
 link = Link()
 
 path = f"RubberBandLengths/unbiased_RubberBandLengths.txt"
+os.makedirs("RubberBandLengths", exist_ok=True)
 if os.path.exists(path) == False:
     lengths = [RubberBand(link).L() for _ in range(M)]
     np.savetxt(path, lengths, fmt="%d") #fmt="%d" forces integer output
