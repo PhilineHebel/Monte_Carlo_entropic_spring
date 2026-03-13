@@ -1,49 +1,55 @@
 # Entropic Spring — Rediscover Hooke’s Law with Monte Carlo
+This is the repository from Lena Emily Linsner, Martin Cloven & Marie-Philine Hebel.
 
-Welcome to the **Applied Computational Physics project**:  
-*Entropic Spring – Rediscover Hooke’s Law with Monte Carlo.*
-
-In this project, you will build a simple one-dimensional simulation of a rubber band using Monte Carlo methods.  
-You will explore microstates, entropy, reweighting, and direct sampling — and show how Hooke’s law emerges from statistical physics.
+In this project, a simple one-dimensional simulation of a rubber band is build using Monte Carlo methods.  
+Topics such as microstates, entropy, reweighting, and direct sampling are explored. It is shown how Hooke’s law emerges from statistical physics.
 
 ---
 
-## 🚀 Getting started
+## What’s in this repo
 
-1. **Clone this repository**
-Clone the repository and make a feature branch to work off of.
-   ```
-   # bash
-   git clone git@gitlab.com:comp-phys-ai/projects/entropic-spring-rediscover-hooke-s-law-with-monte-carlo.git my-working-directory
-   cd my-working-directory/
-   git checkout -b my-awesome-solution-branch
-   ```
-2. **Read the assignment**
-The full project description (including all theory, tasks, and instructions) is in
-`assignment.pdf`. It contains everything you need — there is **no template code or external data** provided.
-
-3. **Work locally**
-Implement your solution in Python (or Python and C++ if you choose the stretch goal).
-Keep your code and documentation organized within this repository.
-
-4. **Hand in your work**
-When finished, create a merge request in GitLab with:
-
-   a. Your code and plots
-
-   b. A documentation (`.md` files in the repo) or pdf-report describing your approach and results
-
-   c. (Optional) any stretch goals you completed
+- `assignment.pdf` — the full project description (including all theory, tasks, and instructions).
+- `classes.py` — implementation of the `Link`, `RubberBand` and `CorrelatedRubberBand` classes.
+- `Task1_unbiased.py` — Task 1, generating unbiased distribution of Rubber Band lengths.
+  - theoretical distribution.
+  - length distribution histogram setup.
+  - generating unbiased_RubberBandLengths.txt file, where Monte Carlo generated lengths are saved.
+- `Task2_weighted.py` — applying weights to unbiased distribution, to simulate applied forces.
+  - implementation of weighting function.
+  - effective sample size ($\mu_{eff}$) function.
+- `Task3_directF.py` — generating biased distributions when direct forces are applied.
+  - probability function for positive link 
+  - calculating the mean extention
+  - standard deviation
+  - theoretical mean extention function
+  - generating Monte Carlo samples for various forces & saving them as `Lengths_force_{force}.txt`
+  - linear fit (Hooke's law)
+  - generating biased Monte Carlo samples of type `CorrelatedRubberBand` and saving lengths and $s_i$ in `/CorrelatedRubberBand` as `Lengths_force_{force:.3f}.txt` and `S_force_{force:.3f}.txt`, respectively
+- `plotting.py` — all the plots are generated 
+- `main.py` — Running the project.
+- `/plots` — all generated plots are saved here
+- `/RubberBandLengths` — *appears after first run* , all rubber band lengths .txt files are saved here
+- `/CorrelatedRubberBand` — *appears after first run* , all correlated rubber band lengths and $s_i$ .txt files are saved here
+- `requirements.txt` — minimal Python deps (numpy, matplotlib, etc.).
+- `Documentation.md` — explaining the approach and documenting the results
 
 ---
-## 🧩 Notes
+## Set up the python environment
+In the terminal run:
+```bash
+python -m venv .venv 
+source .venv/bin/activate 
+pip install -r requirements.txt
+```
+---
 
-The project is self-contained; all equations, hints, and expected outputs are in the assignment PDF.
+## Running the project
+In the terminal run:
+```bash
+python main.py [--NoPlots]
+```
+In the first run all the .txt files with lengths will be generated. \
+If the files already exist, they will not be generated again. \
+By adding the `--NoPlots` flag one can turn off the generation of plots. 
 
-You may use your own structure for organizing code (e.g. `src/`, `figures/`, etc.), but keep it clean and documented.
-
-Use a fixed random seed for reproducibility.
-
-For inspiration, here is a visualization done by Benjamin Bolling, a former student of this course.
-
-![](rubberband-visualization.mp4)
+--- 
