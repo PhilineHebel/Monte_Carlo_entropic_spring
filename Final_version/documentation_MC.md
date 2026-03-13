@@ -52,7 +52,7 @@ $$
 \dfrac{Na^2}{k_BT}f
 $$
 can instead by used.
-For the Monte Carlo solution, its standard deviation $\sigma$ is:
+For the Monte Carlo solution, its standard deviation $\sigma$ is given by:
 $$
 \sigma = \sqrt{\dfrac{1}{M} \sum_{i=1}^M\left(L-\langle L \rangle \right)^2}, \quad \text{where} \quad
 \langle L \rangle = \dfrac{1}{M}\sum_{i=1}^M L_i.
