@@ -35,7 +35,7 @@ def theory(L, f = 0):
 # Length Histograms and computing chi^2 / ndf
 #----------------------------
 
-def plot_incl_chi2(ax, samples, weights=None, f=0):
+def plot_incl_chi2(ax, lengths, weights=None, f=0, J=0):
     
     # Build the histogram
     # Allowed values gives our bins
@@ -47,7 +47,7 @@ def plot_incl_chi2(ax, samples, weights=None, f=0):
     edges.append(vals[-1] + dx/2)
 
     # Make a histogram of the result
-    counts, _ = np.histogram(samples, bins = edges, weights=weights)
+    counts, _ = np.histogram(lengths, bins = edges, weights=weights)
 
     # Normalize the histogram
     Pmc = counts / counts.sum()
@@ -62,15 +62,19 @@ def plot_incl_chi2(ax, samples, weights=None, f=0):
         chi2 = 0
         ndf = 0
         for mc, th in zip(counts,yTh):
-            pth = len(samples) * th # calculate chi2 on counts. rescale th value
+            pth = len(lengths) * th # calculate chi2 on counts. rescale th value
             if pth > 5: # guard against (almost) empty bins
                 chi2 += (mc - pth)**2 / pth
                 ndf += 1
         ndf -= 1 
 
     ax1, ax2 = ax[0], ax[1]
-    ax1.step(vals, Pmc, where='mid',label=f'Monte Carlo, f={f}', fillstyle='none')
-    ax1.plot(vals, yTh, label=f'Exact solution, f={f}', linewidth = 1)
+    if not J: 
+        ax1.step(vals, Pmc, where='mid',label=f'Monte Carlo, f={f}', fillstyle='none')
+        ax1.plot(vals, yTh, label=f'Exact solution, f={f}', linewidth = 1)
+    if J: 
+        ax1.step(vals, Pmc, where='mid',label=f'Monte Carlo, f={f}, J={J}', fillstyle='none')
+        ax1.plot(vals, yTh, label=f'Exact solution, f={f}', linewidth = 1)
     ax1.set_ylim(0, np.max(yTh)+0.02)
     # Make the ratio plot
     if f == 0:

@@ -38,10 +38,9 @@ class RubberBand:
 
     def simulate(self): 
         self.structure = []
-        self.s = []
+        self.s = []            
         for i in range(self.N): 
-            n_p = self.link.direction()[0]
-            s_i = self.link.direction()[1]
+            n_p, s_i = self.link.direction()
             self.structure.append(n_p)
             self.s.append(s_i)
 
@@ -65,3 +64,14 @@ class RubberBand:
         w = np.exp(self.beta*f*length)
 
         return w
+    
+
+
+class CorrelatedRubberBand(RubberBand):
+
+    def boltzmann_weight(self, J, s): 
+        s_i = np.array(s[:-1])
+        s_i_plus_one = np.array(s[1:])
+        s_sum = sum(s_i * s_i_plus_one)
+
+        return np.exp(self.beta * J * s_sum)
