@@ -1,5 +1,6 @@
 import numpy as np 
 from Task1_LL import * 
+from Task2_LL import weighted_histograms, plot_muEff
 
 #----------------------------
 # Compute p_plus
@@ -7,7 +8,6 @@ from Task1_LL import *
 
 def p_plus(rb): 
     p_p = (0.5 * (1 + np.tanh(rb.beta * rb.f * Link().a)))
-    p_m = 1 - np.array(p_p)
     return p_p 
 
 #----------------------------
@@ -58,15 +58,24 @@ def theory2(force):
 # Monte Carlo simulate biased sample 
 #----------------------------
 
-def MonteCarlo_biased(force, M):
+def MonteCarlo_biased(force, M, method='RB'):
     N = 100
 
-    rb = RubberBand(f=force)
-    p_plus_b = p_plus(rb)
-    l_biased = Link(p_plus=p_plus_b)
+    if method == 'RB': 
+        rb = RubberBand(f=force)
+        p_plus_b = p_plus(rb)
+        l_biased = Link(p_plus=p_plus_b)
 
-    rb_list_b = [RubberBand(link=l_biased, f=force) for _ in range(M)]
-    lengths_b = [rb.L() for rb in rb_list_b]
+        rb_list_b = [RubberBand(link=l_biased, f=force) for _ in range(M)]
+        lengths_b = [rb_i.L() for rb_i in rb_list_b]
+    
+    elif method == 'CRB': 
+        rb = CorrelatedRubberBand(f=force)
+        p_plus_b = p_plus(rb)
+        l_biased = Link(p_plus=p_plus_b)
+
+        rb_list_b = [CorrelatedRubberBand(link=l_biased, f=force) for _ in range(M)]
+        lengths_b = [rb_i.L() for rb_i in rb_list_b]
 
     return rb_list_b, lengths_b
 
@@ -84,6 +93,18 @@ def lin_fit(x,y,f_max, ax, plot=True):
     return coeff
 
 
+class CorrelatedRubberBand(RubberBand):
+
+    def boltzmann_weight(self, J): 
+        if not self.s:
+            self.simulate()
+        s_i = np.array(self.s[:-1])
+        s_i_plus_one = np.array(self.s[1:])
+        s_sum = sum(s_i * s_i_plus_one)
+
+        return np.exp(self.beta * J * s_sum)
+    
+
 if __name__ == '__main__': 
 
     forces = np.linspace(0, 2.5, 50)
@@ -96,4 +117,11 @@ if __name__ == '__main__':
     ax.text(0.05,145, rf'$k_{{eff}}$ = {k_eff:.4f}, $k_{{th}}$ = {k_theory}')
     print(f'From fitting: k_eff = {k_eff:.4f} \nFrom theory: k_theoy = {k_theory}')
     
+    rb_list_3, lengths_3 = MonteCarlo_biased(-0.1, M=100_000, method='CRB')
+
+    j_list = [0.05,0.1, 0.15]
+    weighted_histograms(rb_list_3, lengths_3, f_vals=-0.1, J=j_list)
+
+    plot_muEff(rb_list_3, M=100_000, method='J')
+
     plt.show()
