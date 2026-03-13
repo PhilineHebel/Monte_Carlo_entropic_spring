@@ -52,9 +52,10 @@ $$
 \dfrac{Na^2}{k_BT}f
 $$
 can instead by used.
-For the analytic solution its varience $\sigma^2$ is:
+For the Monte Carlo solution, its standard deviation $\sigma$ is:
 $$
-\sigma^2 (L) = 
-\dfrac{Na^2}{\text{cosh}^2(\beta fa)}
+\sigma = \sqrt{\dfrac{1}{M} \sum_{i=1}^M\left(L-\langle L \rangle \right)^2}, \quad \text{where} \quad
+\langle L \rangle = \dfrac{1}{M}\sum_{i=1}^M L_i.
 $$
-from where we can get the standard deviation $\sigma$.
+<!-- \sigma^2 (L) = \dfrac{Na^2}{\text{cosh}^2(\beta fa)} -->
+
