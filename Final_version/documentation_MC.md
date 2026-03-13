@@ -5,10 +5,16 @@ These simulations revolve around creating a rubber band in 1 dimension and using
 
 ## Theory
 
-When the rubber band is not effected by any forces we can discribe the probability distribution for a rubber band by for a given distance $a$ between lengths and number $N$ of links in each band to be: !!!!!!!!!!!!!!!!
-
-
-
+When the rubber band is not effected by any forces we can discribe the probability distribution $P(L)$ for a rubber band by for a given distance $a$ between lengths and number $N$ of links in each band to be:
+$$
+P(L) =
+\Omega(N,n)/2^N
+$$
+with the binomial coefficient
+$$
+\Omega(N,n) = 
+\dfrac{N!}{n!(N - n)!}.
+$$
 
 When adding forces into the system where each force $f$ is discribes as:
 $$
