@@ -15,7 +15,11 @@ $$
 \Omega(N,n) = 
 \dfrac{N!}{n!(N - n)!}.
 $$
-
+To calculate the length $L$ of the rubber band we use the relation between it total number of links $N$ and number of links pointing in the + direction $n$ making:
+$$
+L = 
+a(2n - N).
+$$
 When adding forces into the system where each force $f$ is discribes as:
 $$
 f = 
