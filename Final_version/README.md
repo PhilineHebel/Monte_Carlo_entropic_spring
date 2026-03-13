@@ -9,7 +9,7 @@ Topics such as microstates, entropy, reweighting, and direct sampling are explor
 ## What’s in this repo
 
 - `assignment.pdf` — the full project description (including all theory, tasks, and instructions).
-- `classes.py` — implementation of the `Link` and `RubberBand` classes.
+- `classes.py` — implementation of the `Link`, `RubberBand` and `CorrelatedRubberBand` classes.
 - `Task1_unbiased.py` — Task 1, generating unbiased distribution of Rubber Band lengths.
   - theoretical distribution.
   - length distribution histogram setup.
@@ -24,10 +24,12 @@ Topics such as microstates, entropy, reweighting, and direct sampling are explor
   - theoretical mean extention function
   - generating Monte Carlo samples for various forces & saving them as `Lengths_force_{force}.txt`
   - linear fit (Hooke's law)
+  - generating biased Monte Carlo samples of type `CorrelatedRubberBand` and saving lengths and $s_i$ in `/CorrelatedRubberBand` as `Lengths_force_{force:.3f}.txt` and `S_force_{force:.3f}.txt`, respectively
 - `plotting.py` — all the plots are generated 
 - `main.py` — Running the project.
 - `/plots` — all generated plots are saved here
-- `/RubberBandLengths` — *appears after first run* , all rubber band lengths .txt files are save here
+- `/RubberBandLengths` — *appears after first run* , all rubber band lengths .txt files are saved here
+- `/CorrelatedRubberBand` — *appears after first run* , all correlated rubber band lengths and $s_i$ .txt files are saved here
 - `requirements.txt` — minimal Python deps (numpy, matplotlib, etc.).
 
 ---
