@@ -98,7 +98,7 @@ def plot_incl_chi2(ax, lengths, weights=None, f=0, J=0):
 # generating text file with lengths only when it does not exist yet, unbiased
 # -----------------------
 
-M = 100_000
+M = 1_000_000
 N = RubberBand().N
 link = Link()
 

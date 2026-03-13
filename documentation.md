@@ -83,7 +83,7 @@ The unbiased distribution and the theoretical curve can be seen in the figure be
 ![unbiased_distribution](plots/unbiased_distribution.png)
 *Figure: Theoretical curve and unbiased histogram of Monte Carlo sampled rubber band lengths.*
 
-This was plotted for a sample size of $M = 100,000$. The ratio plot shows the deviation from the theoretical curve. It is visible that this is greatest when the sample size for that specific length is the smallest. For these bins a small variation has greater impact. 
+This was plotted for a sample size of $M = 1,000,000$. The ratio plot shows the deviation from the theoretical curve. It is visible that this is greatest when the sample size for that specific length is the smallest. For these bins a small variation has greater impact. 
 
 A clear correlation between theoretical curve and the Monte Carlo generated distribution is visible. 
 
